@@ -1,6 +1,5 @@
 ---
 import StarsBackground from '../components/StarsBackground.astro';
-import ScrollArrow from '../components/ScrollArrow.astro';
 import LanguagePicker from '../components/LanguagePicker.astro';
 import Footer from '../components/Footer.astro';
 
@@ -25,7 +24,6 @@ const { lang, description, keywords } = Astro.props;
   </head>
   <body>
     <StarsBackground />
-		<ScrollArrow />
 		<LanguagePicker />
     <main>
       <slot />

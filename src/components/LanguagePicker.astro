@@ -1,14 +1,17 @@
 ---
+type Lang = 'cs' | 'en';
+
 interface Props {
-  lang: 'cs' | 'en';
+  lang: Lang;
+  alternates: Record<Lang, string>;
 }
-const { lang } = Astro.props;
-const languages = ['cs', 'en'] as const;
+const { lang, alternates } = Astro.props;
+const languages = Object.keys(alternates) as Lang[];
 ---
 
 <nav id="language-picker" aria-label="Language">
   {languages.map((l) => (
-    <a href={`/${l}`} hreflang={l} lang={l} aria-current={l === lang ? 'page' : undefined}>
+    <a href={alternates[l]} hreflang={l} lang={l} aria-current={l === lang ? 'page' : undefined}>
       {l.toUpperCase()}
     </a>
   ))}

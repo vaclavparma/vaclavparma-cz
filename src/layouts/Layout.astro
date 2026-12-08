@@ -3,12 +3,22 @@ import StarsBackground from '../components/StarsBackground.astro';
 import LanguagePicker from '../components/LanguagePicker.astro';
 import Footer from '../components/Footer.astro';
 
+type Lang = 'cs' | 'en';
+
 interface Props {
-	lang: 'cs' | 'en';
+	lang: Lang;
 	description: string;
-	keywords: string;
+	keywords?: string;
+	/** Paths of this page's language versions; also enables the language picker. */
+	alternates?: Record<Lang, string>;
+	/** Keep the page out of search results and skip the canonical link (e.g. the 404 page). */
+	noindex?: boolean;
 }
-const { lang, description, keywords } = Astro.props;
+const { lang, description, keywords, alternates, noindex = false } = Astro.props;
+
+// Served without the .html extension and without a trailing slash (trailingSlash: 'never').
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1');
+const absolute = (p: string) => new URL(p, Astro.site).href;
 ---
 
 
@@ -20,11 +30,22 @@ const { lang, description, keywords } = Astro.props;
 		<title>Václav Parma</title>
     <meta name="description" content={description} />
     <meta name="author" content="Václav Parma" />
-    <meta name="keywords" content={keywords} />
+    {keywords && <meta name="keywords" content={keywords} />}
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <link rel="canonical" href={absolute(path)} />
+    )}
+    {alternates && (
+      <>
+        {Object.entries(alternates).map(([l, p]) => <link rel="alternate" hreflang={l} href={absolute(p)} />)}
+        <link rel="alternate" hreflang="x-default" href={absolute(alternates.en)} />
+      </>
+    )}
   </head>
   <body>
     <StarsBackground />
-		<LanguagePicker lang={lang} />
+		{alternates && <LanguagePicker lang={lang} alternates={alternates} />}
     <main>
       <slot />
     </main>

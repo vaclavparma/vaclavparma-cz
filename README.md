@@ -2,7 +2,7 @@
 
 Source code for my personal website — [vaclavparma.cz](https://vaclavparma.cz).
 
-Built with [Astro](https://astro.build/). Bilingual (Czech / English).
+Built with [Astro](https://astro.build/). The landing page and CV are in Czech and English, the rest of the site is English only.
 
 ## Requirements
 
@@ -33,8 +33,13 @@ public/          # Static assets
 src/
   components/    # Astro components
   layouts/       # Page layouts
-  pages/         # Routes (cs default, en under /en)
+  pages/         # Routes: /cs, /en (landing pages), 404
 ```
+
+## Deployment
+
+Hosted on Cloudflare. Redirects live in `public/_redirects`: `/` → `/cs`, and `/cv`, `/cs/cv`, `/en/cv` → the CV PDF.
+To update the CV, overwrite `public/cs/Parma_CV_CS.pdf` / `public/en/Parma_CV_EN.pdf`.
 
 ## License
 

@@ -1,0 +1,47 @@
+---
+import Layout from './Layout.astro';
+
+interface Props {
+  title?: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<Layout lang="en" title={title ? `${title} — Václav Parma` : 'Notes — Václav Parma'} description={description}>
+  <div class="notes">
+    <nav>
+      <a href="/en">Václav Parma</a>
+      <span aria-hidden="true">/</span>
+      <a href="/notes">Notes</a>
+    </nav>
+    <slot />
+  </div>
+</Layout>
+
+<style>
+  .notes {
+    width: min(680px, 100% - 48px);
+    margin: 0 auto;
+    padding: 48px 0 96px;
+  }
+
+  nav {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 64px;
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: #666;
+  }
+
+  nav a {
+    color: #999;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  nav a:hover {
+    color: #fff;
+  }
+</style>

@@ -7,18 +7,32 @@ type Lang = 'cs' | 'en';
 
 interface Props {
 	lang: Lang;
+	title?: string;
 	description: string;
+	/** Social preview image (1200×630), path from the site root. */
+	image?: string;
+	imageAlt?: string;
 	keywords?: string;
 	/** Paths of this page's language versions; also enables the language picker. */
 	alternates?: Record<Lang, string>;
 	/** Keep the page out of search results and skip the canonical link (e.g. the 404 page). */
 	noindex?: boolean;
 }
-const { lang, description, keywords, alternates, noindex = false } = Astro.props;
+const {
+	lang,
+	title = 'Václav Parma',
+	description,
+	image = '/og.png',
+	imageAlt = 'Václav Parma — vaclavparma.cz',
+	keywords,
+	alternates,
+	noindex = false,
+} = Astro.props;
 
 // Served without the .html extension and without a trailing slash (trailingSlash: 'never').
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1');
 const absolute = (p: string) => new URL(p, Astro.site).href;
+const ogLocales: Record<Lang, string> = { cs: 'cs_CZ', en: 'en_US' };
 ---
 
 
@@ -26,8 +40,11 @@ const absolute = (p: string) => new URL(p, Astro.site).href;
 	<head> 
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, target-densitydpi=device-dpi" />
-		<link rel="icon" href="/favicon.png" />
-		<title>Václav Parma</title>
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<meta name="theme-color" content="#121212" />
+		<title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content="Václav Parma" />
     {keywords && <meta name="keywords" content={keywords} />}
@@ -42,6 +59,22 @@ const absolute = (p: string) => new URL(p, Astro.site).href;
         <link rel="alternate" hreflang="x-default" href={absolute(alternates.en)} />
       </>
     )}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Václav Parma" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={absolute(path)} />}
+    <meta property="og:locale" content={ogLocales[lang]} />
+    {alternates &&
+      (Object.keys(alternates) as Lang[])
+        .filter((l) => l !== lang)
+        .map((l) => <meta property="og:locale:alternate" content={ogLocales[l]} />)}
+    <meta property="og:image" content={absolute(image)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <StarsBackground />

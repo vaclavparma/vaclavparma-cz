@@ -92,10 +92,15 @@ const ogLocales: Record<Lang, string> = { cs: 'cs_CZ', en: 'en_US' };
 		max-width: 100vw;
 	}
 
+	:root {
+		--page-bg: #121212;
+		--footer-bg: #0c0c0c;
+	}
+
 	html {
 		font-family: system-ui, sans-serif;
-		/* Footer color (#0a0a0a8e over #121212), so over-scrolling past the page edges blends with the footer. */
-		background-color: #0e0e0e;
+		/* Same as the footer, so over-scrolling past the page edges blends with it. */
+		background-color: var(--footer-bg);
 		color: #e0e0e0;
 		overflow-x: hidden;
 		touch-action: manipulation;
@@ -112,9 +117,11 @@ const ogLocales: Record<Lang, string> = { cs: 'cs_CZ', en: 'en_US' };
 		max-width: 100vw;
 		box-sizing: border-box;
 		overflow-x: hidden;
-		background-color: #121212;
+		background-color: var(--page-bg);
 		/* Own stacking context: the stars canvas (z-index: -1) paints above the body background, below the content. */
 		isolation: isolate;
+		/* Clip the fixed stars canvas to the page, so it doesn't paint into the over-scroll area (iOS Safari). */
+		clip-path: inset(0);
 	}
 
 	main {

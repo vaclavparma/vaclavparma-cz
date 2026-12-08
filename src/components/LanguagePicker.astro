@@ -21,10 +21,15 @@ const languages = Object.keys(alternates) as Lang[];
   #language-picker {
     position: fixed;
     z-index: 10;
-    top: 16px;
-    right: 20px;
+    top: 12px;
+    right: 12px;
     display: flex;
-    gap: 4px;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 999px;
+    /* Keeps the picker readable when content scrolls underneath it. */
+    background: rgb(18 18 18 / 0.75);
+    backdrop-filter: blur(8px);
   }
 
   a {

@@ -3,68 +3,82 @@ interface Props {
   subtitle: string;
   aboutTitle: string;
   contactTitle: string;
-  emailLabel: string;
   email: string;
+  cvLabel: string;
+  cvHref: string;
+  /** Speech bubbles next to the rocket: before the first scroll, and after it lands on the footer. */
+  rocketHint: string;
+  rocketLanded: string;
 }
-const { subtitle, aboutTitle, contactTitle, emailLabel, email } = Astro.props;
+const { subtitle, aboutTitle, contactTitle, email, cvLabel, cvHref, rocketHint, rocketLanded } = Astro.props;
+
+const contacts = [
+  { label: 'E-mail', value: email, href: `mailto:${email}`, icon: 'mail' },
+  { label: 'LinkedIn', value: 'in/vaclavparma', href: 'https://linkedin.com/in/vaclavparma', icon: 'linkedin', external: true },
+  { label: 'GitHub', value: 'vaclavparma', href: 'https://github.com/vaclavparma', icon: 'github', external: true },
+  { label: cvLabel, value: 'PDF', href: cvHref, icon: 'cv' },
+];
+
+const icons: Record<string, string> = {
+  mail: `<path d="M20 4H4c-1.103 0-2 .897-2 2v12c0 1.103.897 2 2 2h16c1.103 0 2-.897 2-2V6c0-1.103-.897-2-2-2zm0 2v.511l-8 6.223-8-6.222V6h16zM4 18V9.044l7.386 5.745a.994.994 0 0 0 1.228 0L20 9.044 20.002 18H4z"/>`,
+  linkedin: `<circle cx="4.983" cy="5.009" r="2.188"/><path d="M9.237 8.855v12.139h3.769v-6.003c0-1.584.298-3.118 2.262-3.118 1.937 0 1.961 1.811 1.961 3.218v5.904H21v-6.657c0-3.27-.704-5.783-4.526-5.783-1.835 0-3.065 1.007-3.568 1.96h-.051v-1.66H9.237zm-6.142 0H6.87v12.139H3.095z"/>`,
+  github: `<path fill-rule="evenodd" clip-rule="evenodd" d="M12.026 2c-5.509 0-9.974 4.465-9.974 9.974 0 4.406 2.857 8.145 6.821 9.465.499.09.679-.217.679-.481 0-.237-.008-.865-.011-1.696-2.775.602-3.361-1.338-3.361-1.338-.452-1.152-1.107-1.459-1.107-1.459-.905-.619.069-.605.069-.605 1.002.07 1.527 1.028 1.527 1.028.89 1.524 2.336 1.084 2.902.829.091-.645.351-1.085.635-1.334-2.214-.251-4.542-1.107-4.542-4.93 0-1.087.389-1.979 1.024-2.675-.101-.253-.446-1.268.099-2.64 0 0 .837-.269 2.742 1.021a9.582 9.582 0 0 1 2.496-.336 9.554 9.554 0 0 1 2.496.336c1.906-1.291 2.742-1.021 2.742-1.021.545 1.372.203 2.387.099 2.64.64.696 1.024 1.587 1.024 2.675 0 3.833-2.33 4.675-4.552 4.922.355.308.675.916.675 1.846 0 1.334-.012 2.41-.012 2.737 0 .267.178.577.687.479C19.146 20.115 22 16.379 22 11.974 22 6.465 17.535 2 12.026 2z"></path>`,
+  // Document icon (boxicons "file").
+  cv: `<path d="M19.903 8.586a.997.997 0 0 0-.196-.293l-6-6a.997.997 0 0 0-.293-.196c-.03-.014-.062-.022-.094-.033a.991.991 0 0 0-.259-.051C13.04 2.011 13.021 2 13 2H6c-1.103 0-2 .897-2 2v16c0 1.103.897 2 2 2h12c1.103 0 2-.897 2-2V9c0-.021-.011-.04-.013-.062a.952.952 0 0 0-.051-.259c-.01-.032-.019-.063-.033-.093zM16.586 8H14V5.414L16.586 8zM6 20V4h6v5a1 1 0 0 0 1 1h5l.002 10H6z"/><path d="M8 12h8v2H8zm0 4h8v2H8zm0-8h2v2H8z"/>`,
+};
 ---
 
-  <section id="home">
-    <h1>Václav Parma</h1>
-    <p>{subtitle}</p>
-  </section>
-  <section id="about">
-    <div class="section-heading"><h2>{aboutTitle}</h2></div>
+<section id="home">
+  <h1>Václav Parma</h1>
+  <p>{subtitle}</p>
+</section>
+
+<div class="cards">
+  <!-- The rocket's flight path around the cards; drawn by the script below. -->
+  <svg class="flight" aria-hidden="true">
+    <defs>
+      <mask id="flown" maskUnits="userSpaceOnUse" x="-50%" y="-50%" width="200%" height="200%">
+        <path class="flight-path flown-mask" />
+      </mask>
+    </defs>
+    <path class="flight-path trail" mask="url(#flown)" />
+    <g class="rocket">
+      <g class="rocket-body">
+        <path class="flame" d="M-10 -3.5 L-20 0 L-10 3.5 Z" />
+        <path d="M-6 -5.5 L-13 -11 L-10.5 -5 M-6 5.5 L-13 11 L-10.5 5" />
+        <path d="M15 0 C9 -6.5 -4 -7.5 -10.5 -6 L-10.5 6 C-4 7.5 9 6.5 15 0 Z" />
+        <circle cx="3" cy="0" r="2.5" />
+      </g>
+    </g>
+  </svg>
+  <div class="bubble hint" aria-hidden="true">{rocketHint}</div>
+  <div class="bubble landed" aria-hidden="true">{rocketLanded}</div>
+
+  <section id="about" class="card">
+    <h2>{aboutTitle}</h2>
     <slot />
   </section>
-  <section id="contact">
-    <div class="section-heading"><h2>{contactTitle}</h2></div>
-    <div class="contact-row">
-      <svg class="contact-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M20 4H4c-1.103 0-2 .897-2 2v12c0 1.103.897 2 2 2h16c1.103 0 2-.897 2-2V6c0-1.103-.897-2-2-2zm0 2v.511l-8 6.223-8-6.222V6h16zM4 18V9.044l7.386 5.745a.994.994 0 0 0 1.228 0L20 9.044 20.002 18H4z"/></svg>
-      <span class="contact-label">{emailLabel}:</span>
-      <a class="contact-value" href={`mailto:${email}`}>{email}</a>
-    </div>
-    <div class="contact-row">
-      <svg class="contact-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="4.983" cy="5.009" r="2.188"></circle><path d="M9.237 8.855v12.139h3.769v-6.003c0-1.584.298-3.118 2.262-3.118 1.937 0 1.961 1.811 1.961 3.218v5.904H21v-6.657c0-3.27-.704-5.783-4.526-5.783-1.835 0-3.065 1.007-3.568 1.96h-.051v-1.66H9.237zm-6.142 0H6.87v12.139H3.095z"></path></svg>
-      <span class="contact-label">LinkedIn:</span>
-      <a class="contact-value" href="https://linkedin.com/in/vaclavparma" target="_blank">https://linkedin.com/in/vaclavparma</a>
-    </div>
-    <div class="contact-row">
-      <svg class="contact-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.026 2c-5.509 0-9.974 4.465-9.974 9.974 0 4.406 2.857 8.145 6.821 9.465.499.09.679-.217.679-.481 0-.237-.008-.865-.011-1.696-2.775.602-3.361-1.338-3.361-1.338-.452-1.152-1.107-1.459-1.107-1.459-.905-.619.069-.605.069-.605 1.002.07 1.527 1.028 1.527 1.028.89 1.524 2.336 1.084 2.902.829.091-.645.351-1.085.635-1.334-2.214-.251-4.542-1.107-4.542-4.93 0-1.087.389-1.979 1.024-2.675-.101-.253-.446-1.268.099-2.64 0 0 .837-.269 2.742 1.021a9.582 9.582 0 0 1 2.496-.336 9.554 9.554 0 0 1 2.496.336c1.906-1.291 2.742-1.021 2.742-1.021.545 1.372.203 2.387.099 2.64.64.696 1.024 1.587 1.024 2.675 0 3.833-2.33 4.675-4.552 4.922.355.308.675.916.675 1.846 0 1.334-.012 2.41-.012 2.737 0 .267.178.577.687.479C19.146 20.115 22 16.379 22 11.974 22 6.465 17.535 2 12.026 2z"></path></svg>
-      <span class="contact-label">GitHub:</span>
-      <a class="contact-value" href="https://github.com/vaclavparma" target="_blank">https://github.com/vaclavparma</a>
-    </div>
+
+  <section id="contact" class="card">
+    <h2>{contactTitle}</h2>
+    <ul class="contacts">
+      {contacts.map((c) => (
+        <li>
+          <a href={c.href} target={c.external ? '_blank' : undefined} rel={c.external ? 'me noopener' : undefined}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[c.icon]} />
+            <span class="label">{c.label}</span>
+            <span class="value">{c.value}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
+</div>
 
 <style>
-  section {
-    width: 50%;
-    margin: auto;
-  }
-
-  section :global(p) {
-    font-weight: 200;
-    letter-spacing: 1px;
-    line-height: 1.25;
-  }
-
-  .section-heading {
-    width: 100%;
-    text-align: center;
-    border-bottom: 3px solid #7871aa;
-    margin-bottom: 32px;
-  }
-
-  .section-heading h2 {
-    margin: 0 0 6px 0;
-    font-size: 32px;
-    font-weight: 300;
-    letter-spacing: 2px;
-  }
-
   #home {
     height: 100vh;
-    width: 100%;
+    height: 100svh;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -87,87 +101,234 @@ const { subtitle, aboutTitle, contactTitle, emailLabel, email } = Astro.props;
     color: #aeaeae;
   }
 
-  #about {
-    margin-top: 50vh;
-    height: 125vh;
-  }
-
-  #about :global(p) {
-    text-align: justify;
-    font-size: 20px;
-  }
-
-  #about :global(#age) {
-    font-family: "Lucida Console", "Courier New", monospace;
-    font-weight: 400;
-    letter-spacing: -1px;
+  .cards {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    padding: 0 16px 20vh;
+    /* How far the cards are pushed to the sides; grows with the viewport, none on narrow screens. */
+    --offset: clamp(0px, (100vw - 760px) / 4, 80px);
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    padding: 56px;
+    border: 1px solid #ffffff14;
+    border-radius: 20px;
+    background: rgb(22 22 22 / 0.85);
+    box-shadow: 0 24px 64px #00000066;
+  }
+
+  #about {
+    max-width: 680px;
+    translate: calc(var(--offset) * -1) 0;
   }
 
   #contact {
-    height: 100vh;
+    max-width: 660px;
+    translate: var(--offset) 0;
   }
 
-  .contact-row {
-    display: flex;
-    align-items: center;
+  h2 {
+    margin: 0 0 28px;
+    font-size: 28px;
+    font-weight: 200;
+    letter-spacing: 2px;
+  }
+
+  h2::after {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 3px;
+    margin-top: 12px;
+    background: #7871aa;
+  }
+
+  /* About paragraphs come from the page through the slot, hence :global. */
+  #about :global(p) {
+    margin: 0 0 1.1em;
+    font-size: 18px;
+    font-weight: 300;
+    line-height: 1.7;
+    letter-spacing: 0.3px;
+    color: #d0d0d0;
+  }
+
+  #about :global(p:last-child) {
+    margin-bottom: 0;
+  }
+
+  #about :global(#age) {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    color: #fff;
+  }
+
+  .contacts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
     gap: 12px;
-    margin: 24px 0 0 0;
-    font-size: 20px;
-    font-weight: 200;
-    color: #fff;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
-  .contact-icon {
+  .contacts a {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 16px;
+    row-gap: 2px;
+    align-items: center;
+    padding: 16px 20px;
+    border: 1px solid #ffffff14;
+    border-radius: 12px;
+    background: #ffffff08;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .contacts a:hover,
+  .contacts a:focus-visible {
+    border-color: #7871aa;
+    background: #7871aa1f;
+    outline: none;
+  }
+
+  .contacts svg {
+    grid-row: span 2;
+    width: 24px;
+    height: 24px;
     fill: #e0e0e0;
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0;
-    display: inline-block;
-    vertical-align: middle;
   }
 
-  .contact-label {
-    margin-right: 4px;
-    font-size: 20px;
-    font-weight: 200;
-    color: #fff;
-    opacity: 0.8;
+  .label {
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
   }
 
-  .contact-value {
-    color: #fff;
-    text-decoration: underline dotted;
-    font-size: 20px;
-    font-weight: 200;
-    transition: color 0.2s;
+  .value {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 300;
+    color: #999;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-  
-  .contact-value:hover {
-    color: #959595;
-    text-decoration: underline dashed;
+
+  /* Rocket: not for reduced motion. Where there's no room beside the cards, it flies behind them. */
+  .flight {
+    display: none;
   }
-  @media (max-width: 900px) {
-    section {
-      width: 80%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cards {
+      /* Room for the rocket to swoop between the cards. */
+      gap: 120px;
     }
+
+    .cards .bubble {
+      display: block;
+    }
+
+    .flight {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+  }
+
+  @media (min-width: 1000px) and (prefers-reduced-motion: no-preference) {
+    .cards {
+      gap: 280px;
+    }
+  }
+
+  .flight-path {
+    fill: none;
+  }
+
+  .trail {
+    stroke: #ffffff40;
+    stroke-width: 1.5;
+    stroke-dasharray: 1 9;
+    stroke-linecap: round;
+  }
+
+  .flown-mask {
+    stroke: #fff;
+    stroke-width: 6;
+  }
+
+  .rocket-body {
+    fill: #121212;
+    stroke: #e0e0e0;
+    /* The rocket is drawn scaled up (see ROCKET_SCALE), so this ends up ~1.5px. */
+    stroke-width: 1.1;
+    stroke-linejoin: round;
+    transition: rotate 0.4s ease;
+  }
+
+  .rocket.flip .rocket-body {
+    rotate: 180deg;
+  }
+
+  .flame {
+    fill: #7871aa;
+    stroke: none;
+    opacity: 0;
+    transform-origin: -10px 0;
+    scale: 0.4 1;
+    transition: opacity 0.3s ease, scale 0.3s ease;
+  }
+
+  .rocket.moving .flame {
+    opacity: 1;
+    scale: 1 1;
+  }
+
+  .bubble {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 7px 14px;
+    border: 1px solid #ffffff1f;
+    border-radius: 12px 12px 12px 2px;
+    background: rgb(22 22 22 / 0.9);
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 0.3px;
+    color: #d0d0d0;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .bubble.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (max-width: 900px) {
     #home h1 {
       font-size: 64px;
     }
+
     #home p {
       font-size: 22px;
-    }
-    .section-heading h2 {
-      font-size: 26px;
-    }
-    #about :global(p) {
-      font-size: 17px;
-    }
-    .contact-row {
-      font-size: 17px;
-    }
-    .contact-label, .contact-value {
-      font-size: 17px;
     }
   }
 
@@ -176,36 +337,232 @@ const { subtitle, aboutTitle, contactTitle, emailLabel, email } = Astro.props;
       font-size: 38px;
       letter-spacing: 2px;
     }
+
     #home p {
       font-size: 14px;
       letter-spacing: 1px;
     }
-    .section-heading h2 {
-      font-size: 18px;
-      letter-spacing: 1px;
+
+    .card {
+      padding: 32px 22px;
+      border-radius: 16px;
     }
-    #about {
-      margin-top: 25vh;
+
+    h2 {
+      font-size: 22px;
     }
+
     #about :global(p) {
-      font-size: 14px;
+      font-size: 16px;
     }
-    .contact-row {
-      font-size: 14px;
-      gap: 8px;
-    }
-    .contact-label {
-      font-size: 14px;
-    }
-    .contact-value {
-      font-size: 10px;
-    }
-    .contact-icon {
-      width: 18px;
-      height: 18px;
+
+    .contacts {
+      grid-template-columns: 1fr;
     }
   }
 </style>
+
+<script>
+  // The rocket flies along a path that weaves around the cards: down the free side of the first card,
+  // across the gap, down the other side of the second one, and lands on the footer. On narrow screens,
+  // with no room beside a card, it flies behind it.
+  // Its target is the point of the path at the height of the viewport's middle; it chases it at a limited
+  // speed, so it keeps up on the straight parts and falls a bit behind in the curves.
+  const container = document.querySelector<HTMLElement>('.cards');
+  const svg = container?.querySelector<SVGSVGElement>('.flight');
+
+  if (container && svg) {
+    const about = container.querySelector<HTMLElement>('#about')!;
+    const contact = container.querySelector<HTMLElement>('#contact')!;
+    const paths = svg.querySelectorAll<SVGPathElement>('.flight-path');
+    const path = paths[0];
+    const mask = svg.querySelector<SVGPathElement>('.flown-mask')!;
+    const rocket = svg.querySelector<SVGGElement>('.rocket')!;
+    const hint = container.querySelector<HTMLElement>('.bubble.hint')!;
+    const landed = container.querySelector<HTMLElement>('.bubble.landed')!;
+
+    const LANE = 100; // px between a card and the rocket's lane
+    const ROCKET_SCALE = 1.35;
+    const TAIL = 14 * ROCKET_SCALE; // px from the rocket's center to its fins, to stand on the footer
+    // Speed along the path: a calm cruise when close to the target, faster the further behind it is.
+    const CRUISE = 600; // px/s
+    const CATCH_UP = 1; // extra px/s per px of distance to the target
+    const EASE = 0.25; // s; slows the rocket down as it gets close to its target
+    // Sideways motion is what reads as speed (going down, the rocket moves along with the page),
+    // so the horizontal part of the velocity has its own limit.
+    const SIDEWAYS = 550; // px/s
+    const LANDING = 150; // px from either end of the path where it turns around to arrive tail first
+    const WIGGLE = 14; // px; how far the path sways from side to side
+
+    let length = 0;
+    let startY = 0;
+    let endY = 0;
+    let samples: { at: number; y: number }[] = [];
+    let at = 0; // the rocket's position along the path, px
+    let placed = false; // whether `at` has been set from the scroll position yet
+    let reverse = false; // flying back up
+    let frame = 0;
+    let last = 0;
+    let ready = false; // the hint bubble appears a moment after load
+
+    const enabled = () => getComputedStyle(svg).display !== 'none';
+
+    // Box of a card in the container's coordinates (translate included).
+    const box = (el: HTMLElement) => {
+      const c = container.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      return { left: r.left - c.left, right: r.right - c.left, top: r.top - c.top, bottom: r.bottom - c.top };
+    };
+
+    const layout = () => {
+      if (!enabled()) return;
+      const width = container.clientWidth;
+      const cx = width / 2;
+      const a = box(about);
+      const b = box(contact);
+      // A lane beside each card if there's room for it, otherwise one behind the card.
+      const MIN_ROOM = 120;
+      const besideA = width - a.right >= MIN_ROOM;
+      const besideB = b.left >= MIN_ROOM;
+      const right = besideA ? Math.min(a.right + LANE, (a.right + width) / 2) : cx + width * 0.18;
+      const left = besideB ? Math.max(b.left - LANE, b.left / 2) : cx - width * 0.18;
+      const y0 = a.top - 160;
+      // Land on the footer, which starts right below the container.
+      const y3 = container.clientHeight - TAIL;
+      // Keep the swaying clear of the cards (when beside them) and of the page edges.
+      const sway = (x: number, dx: number, min: number, max: number) => Math.min(max, Math.max(min, x + dx));
+      const rightSway = (dx: number) => sway(right, dx, besideA ? a.right + 60 : 30, width - 30);
+      const leftSway = (dx: number) => sway(left, dx, 30, besideB ? b.left - 60 : width - 30);
+      const aHeight = a.bottom - a.top;
+      const bHeight = b.bottom - b.top;
+
+      // Waypoints, each passed heading straight down; between them smooth S-curves. Every segment heads
+      // downwards, so each height has exactly one point on the path.
+      const points: [number, number][] = [
+        [right, a.top + 40],
+        [rightSway(WIGGLE), a.top + aHeight * 0.4],
+        [rightSway(-WIGGLE * 0.7), a.top + aHeight * 0.75],
+        [rightSway(WIGGLE * 0.4), a.bottom],
+        // The swoop across the gap.
+        [left, b.top],
+        [leftSway(-WIGGLE), b.top + bHeight * 0.5],
+        [leftSway(WIGGLE * 0.5), b.bottom],
+        // Down onto the footer, in the middle.
+        [cx, y3],
+      ];
+      // Take off diagonally down and to the right.
+      const [fx, fy] = points[0];
+      const k = (fy - y0) * 0.3;
+      const d = [`M ${cx} ${y0}`, `C ${cx + k} ${y0 + k} ${fx} ${(y0 + fy) / 2} ${fx} ${fy}`];
+      for (let i = 1; i < points.length; i++) {
+        const [px, py] = points[i - 1];
+        const [x, y] = points[i];
+        const my = (py + y) / 2;
+        d.push(`C ${px} ${my} ${x} ${my} ${x} ${y}`);
+      }
+      paths.forEach((p) => p.setAttribute('d', d.join(' ')));
+      length = path.getTotalLength();
+      mask.style.strokeDasharray = `${length} ${length}`;
+      startY = y0;
+      endY = y3;
+      samples = Array.from({ length: 401 }, (_, i) => {
+        const l = (i / 400) * length;
+        return { at: l, y: path.getPointAtLength(l).y };
+      });
+      if (at > length) at = length;
+      draw();
+    };
+
+    // The point of the path at a given height (binary search in the samples, then interpolation).
+    const atHeight = (y: number) => {
+      let lo = 0;
+      let hi = samples.length - 1;
+      if (y <= samples[lo].y) return 0;
+      if (y >= samples[hi].y) return length;
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1;
+        if (samples[mid].y < y) lo = mid;
+        else hi = mid;
+      }
+      const s0 = samples[lo];
+      const s1 = samples[hi];
+      return s0.at + ((y - s0.y) / (s1.y - s0.y || 1)) * (s1.at - s0.at);
+    };
+
+    // Where the rocket should be: the point at the height of the viewport's middle.
+    // The page may end before the middle gets that far down, so the bottom of the page counts as the end.
+    const target = () => {
+      const middle = window.innerHeight * 0.55 - container.getBoundingClientRect().top;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const lastMiddle = middle + (maxScroll - window.scrollY);
+      const end = Math.max(startY + 1, Math.min(endY, lastMiddle));
+      const progress = Math.min(1, Math.max(0, (middle - startY) / (end - startY)));
+      return progress >= 1 ? length : atHeight(startY + progress * (endY - startY));
+    };
+
+    const draw = () => {
+      if (!placed) {
+        at = target();
+        placed = true;
+      }
+      const p = path.getPointAtLength(at);
+      const q = path.getPointAtLength(Math.min(length, at + 1));
+      const angle = at + 1 <= length ? (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI : 90;
+      rocket.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${angle}) scale(${ROCKET_SCALE})`);
+      mask.style.strokeDashoffset = `${length - at}`;
+
+      const atStart = at < 1;
+      const atEnd = at > length - 1;
+      // Near either end it turns around and arrives tail first: nose up on the footer, nose down at the start.
+      rocket.classList.toggle('flip', reverse ? at > LANDING : at > length - LANDING);
+      for (const bubble of [hint, landed]) bubble.style.translate = `${p.x + 26}px calc(${p.y - 28}px - 100%)`;
+      hint.classList.toggle('visible', ready && atStart && !frame && !reverse);
+      landed.classList.toggle('visible', atEnd && !frame);
+    };
+
+    const tick = (now: number) => {
+      // rAF's timestamp can be slightly earlier than the performance.now() taken on scroll.
+      const dt = Math.min(Math.max(now - last, 0), 100) / 1000;
+      last = now;
+      const distance = target() - at;
+      if (Math.abs(distance) < 0.5) {
+        at += distance;
+        frame = 0;
+        rocket.classList.remove('moving');
+        if (at < 1) reverse = false;
+        draw();
+        return;
+      }
+      const a0 = path.getPointAtLength(Math.max(0, at - 1));
+      const a1 = path.getPointAtLength(Math.min(length, at + 1));
+      const sideways = Math.abs(a1.x - a0.x) / (Math.hypot(a1.x - a0.x, a1.y - a0.y) || 1);
+      const speed = Math.min(
+        CRUISE + Math.abs(distance) * CATCH_UP,
+        Math.abs(distance) / EASE,
+        SIDEWAYS / Math.max(sideways, 0.05),
+      );
+      at += Math.sign(distance) * Math.min(Math.abs(distance), speed * dt);
+      reverse = distance < 0;
+      rocket.classList.add('moving');
+      draw();
+      frame = requestAnimationFrame(tick);
+    };
+
+    const onScroll = () => {
+      if (frame || !enabled()) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    };
+
+    // border-box: the bottom padding (where the rocket lands) changes with the viewport height too.
+    new ResizeObserver(layout).observe(container, { box: 'border-box' });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    setTimeout(() => {
+      ready = true;
+      if (enabled()) draw();
+    }, 800);
+  }
+</script>
 
 <script lang="js">
   document.addEventListener("DOMContentLoaded", function () {

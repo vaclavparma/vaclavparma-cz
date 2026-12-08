@@ -4,27 +4,31 @@ interface Props {
   aboutTitle: string;
   contactTitle: string;
   email: string;
-  cvLabel: string;
-  cvHref: string;
+  /** The notes card (notes are in English only); hidden when there are no notes. */
+  notesTitle: string;
+  notesIntro?: string;
+  notesAll: string;
   /** Speech bubbles next to the rocket: before the first scroll, and after it lands on the footer. */
   rocketHint: string;
   rocketLanded: string;
 }
-const { subtitle, aboutTitle, contactTitle, email, cvLabel, cvHref, rocketHint, rocketLanded } = Astro.props;
+import { getNotes, formatDate } from '../notes';
+
+const { subtitle, aboutTitle, contactTitle, email, notesTitle, notesIntro, notesAll, rocketHint, rocketLanded } =
+  Astro.props;
+
+const notes = (await getNotes()).slice(0, 3);
 
 const contacts = [
   { label: 'E-mail', value: email, href: `mailto:${email}`, icon: 'mail' },
   { label: 'LinkedIn', value: 'in/vaclavparma', href: 'https://linkedin.com/in/vaclavparma', icon: 'linkedin', external: true },
   { label: 'GitHub', value: 'vaclavparma', href: 'https://github.com/vaclavparma', icon: 'github', external: true },
-  { label: cvLabel, value: 'PDF', href: cvHref, icon: 'cv' },
 ];
 
 const icons: Record<string, string> = {
   mail: `<path d="M20 4H4c-1.103 0-2 .897-2 2v12c0 1.103.897 2 2 2h16c1.103 0 2-.897 2-2V6c0-1.103-.897-2-2-2zm0 2v.511l-8 6.223-8-6.222V6h16zM4 18V9.044l7.386 5.745a.994.994 0 0 0 1.228 0L20 9.044 20.002 18H4z"/>`,
   linkedin: `<circle cx="4.983" cy="5.009" r="2.188"/><path d="M9.237 8.855v12.139h3.769v-6.003c0-1.584.298-3.118 2.262-3.118 1.937 0 1.961 1.811 1.961 3.218v5.904H21v-6.657c0-3.27-.704-5.783-4.526-5.783-1.835 0-3.065 1.007-3.568 1.96h-.051v-1.66H9.237zm-6.142 0H6.87v12.139H3.095z"/>`,
   github: `<path fill-rule="evenodd" clip-rule="evenodd" d="M12.026 2c-5.509 0-9.974 4.465-9.974 9.974 0 4.406 2.857 8.145 6.821 9.465.499.09.679-.217.679-.481 0-.237-.008-.865-.011-1.696-2.775.602-3.361-1.338-3.361-1.338-.452-1.152-1.107-1.459-1.107-1.459-.905-.619.069-.605.069-.605 1.002.07 1.527 1.028 1.527 1.028.89 1.524 2.336 1.084 2.902.829.091-.645.351-1.085.635-1.334-2.214-.251-4.542-1.107-4.542-4.93 0-1.087.389-1.979 1.024-2.675-.101-.253-.446-1.268.099-2.64 0 0 .837-.269 2.742 1.021a9.582 9.582 0 0 1 2.496-.336 9.554 9.554 0 0 1 2.496.336c1.906-1.291 2.742-1.021 2.742-1.021.545 1.372.203 2.387.099 2.64.64.696 1.024 1.587 1.024 2.675 0 3.833-2.33 4.675-4.552 4.922.355.308.675.916.675 1.846 0 1.334-.012 2.41-.012 2.737 0 .267.178.577.687.479C19.146 20.115 22 16.379 22 11.974 22 6.465 17.535 2 12.026 2z"></path>`,
-  // Document icon (boxicons "file").
-  cv: `<path d="M19.903 8.586a.997.997 0 0 0-.196-.293l-6-6a.997.997 0 0 0-.293-.196c-.03-.014-.062-.022-.094-.033a.991.991 0 0 0-.259-.051C13.04 2.011 13.021 2 13 2H6c-1.103 0-2 .897-2 2v16c0 1.103.897 2 2 2h12c1.103 0 2-.897 2-2V9c0-.021-.011-.04-.013-.062a.952.952 0 0 0-.051-.259c-.01-.032-.019-.063-.033-.093zM16.586 8H14V5.414L16.586 8zM6 20V4h6v5a1 1 0 0 0 1 1h5l.002 10H6z"/><path d="M8 12h8v2H8zm0 4h8v2H8zm0-8h2v2H8z"/>`,
 };
 ---
 
@@ -55,19 +59,40 @@ const icons: Record<string, string> = {
   <div class="bubble landed" aria-hidden="true">{rocketLanded}</div>
 
   <section id="about" class="card">
-    <h2>{aboutTitle}</h2>
+    <h2 class="card-title">{aboutTitle}</h2>
     <slot />
   </section>
 
+  {notes.length > 0 && (
+    <section id="notes" class="card">
+      <h2 class="card-title">{notesTitle}</h2>
+      {notesIntro && <p class="intro">{notesIntro}</p>}
+      <ul class="tiles">
+        {notes.map((note) => (
+          <li>
+            <a class="tile" href={`/notes/${note.id}`} lang="en">
+              <span class="tile-label">{note.data.title}</span>
+              <span class="tile-value">
+                {formatDate(note.data.date)}
+                {note.data.indev && ' · indev'}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="all" href="/notes">{notesAll} →</a>
+    </section>
+  )}
+
   <section id="contact" class="card">
-    <h2>{contactTitle}</h2>
-    <ul class="contacts">
+    <h2 class="card-title">{contactTitle}</h2>
+    <ul class="tiles contacts">
       {contacts.map((c) => (
         <li>
-          <a href={c.href} target={c.external ? '_blank' : undefined} rel={c.external ? 'me noopener' : undefined}>
+          <a class="tile" href={c.href} target={c.external ? '_blank' : undefined} rel={c.external ? 'me noopener' : undefined}>
             <svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[c.icon]} />
-            <span class="label">{c.label}</span>
-            <span class="value">{c.value}</span>
+            <span class="tile-label">{c.label}</span>
+            <span class="tile-value">{c.value}</span>
           </a>
         </li>
       ))}
@@ -106,46 +131,23 @@ const icons: Record<string, string> = {
     display: flex;
     flex-direction: column;
     gap: 48px;
-    padding: 0 16px 20vh;
+    /* Some room below the hero, and above the footer, where the rocket lands. */
+    padding: clamp(48px, 10vh, 120px) 16px max(30vh, 220px);
     /* How far the cards are pushed to the sides; grows with the viewport, none on narrow screens. */
     --offset: clamp(0px, (100vw - 760px) / 4, 80px);
   }
 
+  /* Cards alternate left and right; the rocket weaves around them. */
   .card {
-    position: relative;
-    width: 100%;
-    margin: 0 auto;
-    padding: 56px;
-    border: 1px solid #ffffff14;
-    border-radius: 20px;
-    background: rgb(22 22 22 / 0.85);
-    box-shadow: 0 24px 64px #00000066;
+    max-width: 680px;
   }
 
-  #about {
-    max-width: 680px;
+  .card:nth-of-type(odd) {
     translate: calc(var(--offset) * -1) 0;
   }
 
-  #contact {
-    max-width: 660px;
+  .card:nth-of-type(even) {
     translate: var(--offset) 0;
-  }
-
-  h2 {
-    margin: 0 0 28px;
-    font-size: 28px;
-    font-weight: 200;
-    letter-spacing: 2px;
-  }
-
-  h2::after {
-    content: '';
-    display: block;
-    width: 40px;
-    height: 3px;
-    margin-top: 12px;
-    background: #7871aa;
   }
 
   /* About paragraphs come from the page through the slot, hence :global. */
@@ -168,58 +170,44 @@ const icons: Record<string, string> = {
     color: #fff;
   }
 
-  .contacts {
+  .tiles {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
     gap: 12px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .contacts a {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-rows: auto auto;
-    column-gap: 16px;
-    row-gap: 2px;
-    align-items: center;
-    padding: 16px 20px;
-    border: 1px solid #ffffff14;
-    border-radius: 12px;
-    background: #ffffff08;
-    color: inherit;
-    text-decoration: none;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
+  .contacts {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .contacts a:hover,
-  .contacts a:focus-visible {
-    border-color: #7871aa;
-    background: #7871aa1f;
-    outline: none;
+  /* E-mail across the whole width, the profiles side by side below it. */
+  .contacts li:first-child {
+    grid-column: 1 / -1;
   }
 
-  .contacts svg {
-    grid-row: span 2;
-    width: 24px;
-    height: 24px;
-    fill: #e0e0e0;
-  }
-
-  .label {
-    font-size: 16px;
-    font-weight: 400;
-    letter-spacing: 0.5px;
-  }
-
-  .value {
-    overflow: hidden;
-    font-size: 14px;
+  .intro {
+    margin: -8px 0 20px;
     font-weight: 300;
     color: #999;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  }
+
+  .all {
+    display: inline-block;
+    margin-top: 20px;
+    font-size: 15px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    color: #d0d0d0;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .all:hover {
+    color: #fff;
+    text-decoration: underline dotted;
+    text-underline-offset: 4px;
   }
 
   /* Rocket: not for reduced motion. Where there's no room beside the cards, it flies behind them. */
@@ -343,15 +331,6 @@ const icons: Record<string, string> = {
       letter-spacing: 1px;
     }
 
-    .card {
-      padding: 32px 22px;
-      border-radius: 16px;
-    }
-
-    h2 {
-      font-size: 22px;
-    }
-
     #about :global(p) {
       font-size: 16px;
     }
@@ -372,8 +351,7 @@ const icons: Record<string, string> = {
   const svg = container?.querySelector<SVGSVGElement>('.flight');
 
   if (container && svg) {
-    const about = container.querySelector<HTMLElement>('#about')!;
-    const contact = container.querySelector<HTMLElement>('#contact')!;
+    const cards = [...container.querySelectorAll<HTMLElement>(':scope > .card')];
     const paths = svg.querySelectorAll<SVGPathElement>('.flight-path');
     const path = paths[0];
     const mask = svg.querySelector<SVGPathElement>('.flown-mask')!;
@@ -385,13 +363,17 @@ const icons: Record<string, string> = {
     const ROCKET_SCALE = 1.35;
     const TAIL = 14 * ROCKET_SCALE; // px from the rocket's center to its fins, to stand on the footer
     // Speed along the path: a calm cruise when close to the target, faster the further behind it is.
-    const CRUISE = 600; // px/s
+    const CRUISE = 600; // px/s, scaled by pace()
     const CATCH_UP = 1; // extra px/s per px of distance to the target
     const EASE = 0.25; // s; slows the rocket down as it gets close to its target
     // Sideways motion is what reads as speed (going down, the rocket moves along with the page),
     // so the horizontal part of the velocity has its own limit.
-    const SIDEWAYS = 550; // px/s
+    const SIDEWAYS = 550; // px/s, scaled by pace()
+    // Where on the screen the rocket rests (fraction of the viewport's height from the top).
+    const MIDDLE = 0.55;
+    const EDGE = 0.08; // the rocket never gets closer to the top or bottom of the window than this
     const LANDING = 150; // px from either end of the path where it turns around to arrive tail first
+    const INTRO = 70; // px (before scaling) the rocket flies in from on page load
     const WIGGLE = 14; // px; how far the path sways from side to side
 
     let length = 0;
@@ -418,38 +400,41 @@ const icons: Record<string, string> = {
       if (!enabled()) return;
       const width = container.clientWidth;
       const cx = width / 2;
-      const a = box(about);
-      const b = box(contact);
-      // A lane beside each card if there's room for it, otherwise one behind the card.
-      const MIN_ROOM = 120;
-      const besideA = width - a.right >= MIN_ROOM;
-      const besideB = b.left >= MIN_ROOM;
-      const right = besideA ? Math.min(a.right + LANE, (a.right + width) / 2) : cx + width * 0.18;
-      const left = besideB ? Math.max(b.left - LANE, b.left / 2) : cx - width * 0.18;
-      const y0 = a.top - 160;
+      const boxes = cards.map(box);
+      // Start at the bottom of the hero, so the rocket and its bubble show on the first screen.
+      const y0 = Math.min(boxes[0].top, 0) - 150;
       // Land on the footer, which starts right below the container.
       const y3 = container.clientHeight - TAIL;
-      // Keep the swaying clear of the cards (when beside them) and of the page edges.
-      const sway = (x: number, dx: number, min: number, max: number) => Math.min(max, Math.max(min, x + dx));
-      const rightSway = (dx: number) => sway(right, dx, besideA ? a.right + 60 : 30, width - 30);
-      const leftSway = (dx: number) => sway(left, dx, 30, besideB ? b.left - 60 : width - 30);
-      const aHeight = a.bottom - a.top;
-      const bHeight = b.bottom - b.top;
+      const MIN_ROOM = 120;
+      const clamp = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x));
 
       // Waypoints, each passed heading straight down; between them smooth S-curves. Every segment heads
       // downwards, so each height has exactly one point on the path.
-      const points: [number, number][] = [
-        [right, a.top + 40],
-        [rightSway(WIGGLE), a.top + aHeight * 0.4],
-        [rightSway(-WIGGLE * 0.7), a.top + aHeight * 0.75],
-        [rightSway(WIGGLE * 0.4), a.bottom],
-        // The swoop across the gap.
-        [left, b.top],
-        [leftSway(-WIGGLE), b.top + bHeight * 0.5],
-        [leftSway(WIGGLE * 0.5), b.bottom],
-        // Down onto the footer, in the middle.
-        [cx, y3],
-      ];
+      const points: [number, number][] = [];
+      boxes.forEach((c, i) => {
+        // Cards alternate left and right, so the free side alternates too: right of the first card, left of the
+        // second, … A lane beside the card if there's room for it, otherwise one behind the card.
+        const onRight = i % 2 === 0;
+        const beside = onRight ? width - c.right >= MIN_ROOM : c.left >= MIN_ROOM;
+        const lane = beside
+          ? onRight
+            ? Math.min(c.right + LANE, (c.right + width) / 2)
+            : Math.max(c.left - LANE, c.left / 2)
+          : cx + (onRight ? 1 : -1) * width * 0.18;
+        // Sway a little, clear of the card (when beside it) and of the page edges.
+        const min = beside && onRight ? c.right + 60 : 30;
+        const max = beside && !onRight ? c.left - 60 : width - 30;
+        const sway = (dx: number) => clamp(lane + (onRight ? dx : -dx), min, max);
+        const height = c.bottom - c.top;
+        points.push(
+          [lane, c.top + (i === 0 ? 40 : 0)],
+          [sway(WIGGLE), c.top + height * 0.45],
+          [sway(-WIGGLE * 0.6), c.bottom],
+        );
+      });
+      // Down onto the footer, in the middle.
+      points.push([cx, y3]);
+
       // Take off diagonally down and to the right.
       const [fx, fy] = points[0];
       const k = (fy - y0) * 0.3;
@@ -492,7 +477,7 @@ const icons: Record<string, string> = {
     // Where the rocket should be: the point at the height of the viewport's middle.
     // The page may end before the middle gets that far down, so the bottom of the page counts as the end.
     const target = () => {
-      const middle = window.innerHeight * 0.55 - container.getBoundingClientRect().top;
+      const middle = window.innerHeight * MIDDLE - container.getBoundingClientRect().top;
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       const lastMiddle = middle + (maxScroll - window.scrollY);
       const end = Math.max(startY + 1, Math.min(endY, lastMiddle));
@@ -500,10 +485,32 @@ const icons: Record<string, string> = {
       return progress >= 1 ? length : atHeight(startY + progress * (endY - startY));
     };
 
+    // On page load the rocket flies in to its place: from behind, growing and fading in, braking at the end.
+    const arrive = () => {
+      const body = rocket.querySelector<SVGGElement>('.rocket-body')!;
+      const flight = body.animate(
+        [
+          { translate: `${-INTRO}px 0`, scale: '0.3', opacity: 0 },
+          { translate: '0 0', scale: '1', opacity: 1 },
+        ],
+        { duration: 1400, delay: 200, easing: 'cubic-bezier(0.2, 0.6, 0.3, 1)', fill: 'backwards' },
+      );
+      // Engines on for the first part, then it coasts to a stop.
+      rocket.classList.add('moving');
+      setTimeout(() => {
+        if (!frame) rocket.classList.remove('moving');
+      }, 900);
+      flight.finished.then(() => {
+        ready = true;
+        draw();
+      });
+    };
+
     const draw = () => {
       if (!placed) {
         at = target();
         placed = true;
+        arrive();
       }
       const p = path.getPointAtLength(at);
       const q = path.getPointAtLength(Math.min(length, at + 1));
@@ -513,11 +520,32 @@ const icons: Record<string, string> = {
 
       const atStart = at < 1;
       const atEnd = at > length - 1;
-      // Near either end it turns around and arrives tail first: nose up on the footer, nose down at the start.
-      rocket.classList.toggle('flip', reverse ? at > LANDING : at > length - LANDING);
+      // Heading for either end, it turns around near it and arrives tail first, braking: nose down at the start,
+      // nose up on the footer. Otherwise the nose points where it last flew.
+      const goal = target();
+      const toStart = goal <= 0 && at < LANDING;
+      const toEnd = goal >= length && at > length - LANDING;
+      rocket.classList.toggle('flip', toEnd || (!toStart && reverse));
       for (const bubble of [hint, landed]) bubble.style.translate = `${p.x + 26}px calc(${p.y - 28}px - 100%)`;
       hint.classList.toggle('visible', ready && atStart && !frame && !reverse);
       landed.classList.toggle('visible', atEnd && !frame);
+    };
+
+    // Speed factor by where the rocket is on the screen: a bit slower around the middle, faster as it
+    // nears an edge of the window (or is past it), so the page can't scroll away from it.
+    const pacing = (y: number) => {
+      const vh = window.innerHeight;
+      const screenY = container.getBoundingClientRect().top + y;
+      const off = Math.abs(screenY - vh * MIDDLE) / (vh * (1 - MIDDLE));
+      return Math.min(0.85 + 1.2 * off * off, 5);
+    };
+
+    // The part of the path inside the window (minus a margin): a fast scroll drags the rocket along
+    // at the window's edge instead of leaving it behind.
+    const visible = () => {
+      const vh = window.innerHeight;
+      const top = container.getBoundingClientRect().top;
+      return [atHeight(vh * EDGE - top), atHeight(vh * (1 - EDGE) - top)];
     };
 
     const tick = (now: number) => {
@@ -536,12 +564,15 @@ const icons: Record<string, string> = {
       const a0 = path.getPointAtLength(Math.max(0, at - 1));
       const a1 = path.getPointAtLength(Math.min(length, at + 1));
       const sideways = Math.abs(a1.x - a0.x) / (Math.hypot(a1.x - a0.x, a1.y - a0.y) || 1);
+      const pace = pacing((a0.y + a1.y) / 2);
       const speed = Math.min(
-        CRUISE + Math.abs(distance) * CATCH_UP,
+        (CRUISE + Math.abs(distance) * CATCH_UP) * pace,
         Math.abs(distance) / EASE,
-        SIDEWAYS / Math.max(sideways, 0.05),
+        (SIDEWAYS / Math.max(sideways, 0.05)) * pace,
       );
       at += Math.sign(distance) * Math.min(Math.abs(distance), speed * dt);
+      const [from, to] = visible();
+      at = Math.min(Math.max(at, from), to);
       reverse = distance < 0;
       rocket.classList.add('moving');
       draw();
@@ -557,10 +588,6 @@ const icons: Record<string, string> = {
     // border-box: the bottom padding (where the rocket lands) changes with the viewport height too.
     new ResizeObserver(layout).observe(container, { box: 'border-box' });
     window.addEventListener('scroll', onScroll, { passive: true });
-    setTimeout(() => {
-      ready = true;
-      if (enabled()) draw();
-    }, 800);
   }
 </script>
 

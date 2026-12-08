@@ -39,14 +39,14 @@ src/
 
 ## Notes
 
-Add a Markdown file to `src/content/notes/`; its file name is the URL (`/notes/<file-name>`).
+Add a Markdown file to `src/content/notes/`; its file name is the URL (`/notes/<file-name>`). Its social preview image (`/notes/<file-name>.png`) is generated at build time from the title and date.
 
 ```md
 ---
 title: My note
 date: 2026-12-08
 description: Optional, shown in the list and in link previews.
-draft: true # optional: visible in dev only
+indev: true # optional: work in progress, visible in dev only
 ---
 ```
 

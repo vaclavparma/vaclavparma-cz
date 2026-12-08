@@ -4,44 +4,90 @@ import Layout from './Layout.astro';
 interface Props {
   title?: string;
   description: string;
+  /** The notes index itself, rather than a single note. */
+  index?: boolean;
+  /** For a single note: its social preview image and publishing date. */
+  image?: string;
+  published?: Date;
 }
-const { title, description } = Astro.props;
+const { title, description, index = false, image, published } = Astro.props;
 ---
 
-<Layout lang="en" title={title ? `${title} — Václav Parma` : 'Notes — Václav Parma'} description={description}>
+<Layout
+  lang="en"
+  title={title ? `${title} — Václav Parma` : 'Notes — Václav Parma'}
+  description={description}
+  image={image}
+  imageAlt={title}
+  published={published}
+>
+  <nav class="site-nav" aria-label="Site">
+    <a class="home" href="/en">
+      <img src="/favicon.svg" alt="" width="22" height="22" />
+      Václav Parma
+    </a>
+    <span class="separator" aria-hidden="true">/</span>
+    <a href="/notes" aria-current={index ? 'page' : undefined}>Notes</a>
+  </nav>
   <div class="notes">
-    <nav>
-      <a href="/en">Václav Parma</a>
-      <span aria-hidden="true">/</span>
-      <a href="/notes">Notes</a>
-    </nav>
     <slot />
   </div>
 </Layout>
 
 <style>
-  .notes {
-    width: min(680px, 100% - 48px);
-    margin: 0 auto;
-    padding: 48px 0 96px;
-  }
-
-  nav {
+  /* A pill in the top left corner, like the language picker on the landing page. */
+  .site-nav {
+    position: fixed;
+    z-index: 10;
+    top: 12px;
+    left: 12px;
     display: flex;
-    gap: 10px;
-    margin-bottom: 64px;
+    align-items: center;
+    padding: 4px;
+    border-radius: 999px;
+    /* Keeps the navigation readable when content scrolls underneath it. */
+    background: rgb(18 18 18 / 0.75);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
     font-size: 14px;
     letter-spacing: 1px;
-    color: #666;
   }
 
-  nav a {
+  a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
     color: #999;
     text-decoration: none;
     transition: color 0.2s ease;
   }
 
-  nav a:hover {
+  a:hover,
+  a:focus-visible {
     color: #fff;
+  }
+
+  a[aria-current='page'] {
+    color: #fff;
+    pointer-events: none;
+  }
+
+  .home {
+    padding-left: 4px;
+  }
+
+  .home img {
+    border-radius: 6px;
+  }
+
+  .separator {
+    color: #555;
+  }
+
+  .notes {
+    width: min(760px, 100% - 32px);
+    margin: 0 auto;
+    padding: 96px 0 20vh;
   }
 </style>

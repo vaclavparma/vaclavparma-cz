@@ -10,7 +10,7 @@ const notes = defineCollection({
     date: z.coerce.date(),
     description: z.string().optional(),
     // Drafts are visible in `npm run dev`, but not built.
-    draft: z.boolean().default(false),
+    indev: z.boolean().default(false),
   }),
 });
 

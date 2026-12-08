@@ -12,8 +12,13 @@ const { note } = Astro.props;
 const { Content } = await render(note);
 ---
 
-<NotesLayout title={note.data.title} description={note.data.description ?? note.data.title}>
-  <article>
+<NotesLayout
+  title={note.data.title}
+  description={note.data.description ?? note.data.title}
+  image={`/notes/${note.id}.png`}
+  published={note.data.date}
+>
+  <article class="card">
     <header>
       <time datetime={note.data.date.toISOString().slice(0, 10)}>{formatDate(note.data.date)}</time>
       <h1>{note.data.title}</h1>
@@ -22,11 +27,29 @@ const { Content } = await render(note);
       <Content />
     </div>
   </article>
+  <a class="back" href="/notes">← All notes</a>
 </NotesLayout>
 
 <style>
   header {
-    margin-bottom: 48px;
+    margin-bottom: 40px;
+  }
+
+  .back {
+    display: inline-block;
+    margin: 32px 0 0 8px;
+    font-size: 15px;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    color: #d0d0d0;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .back:hover {
+    color: #fff;
+    text-decoration: underline dotted;
+    text-underline-offset: 4px;
   }
 
   time {
@@ -37,10 +60,20 @@ const { Content } = await render(note);
 
   h1 {
     margin: 8px 0 0;
-    font-size: 44px;
-    font-weight: 100;
-    letter-spacing: 2px;
-    line-height: 1.15;
+    font-size: 40px;
+    font-weight: 200;
+    letter-spacing: 1.5px;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  h1::after {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 3px;
+    margin-top: 16px;
+    background: #7871aa;
   }
 
   /* Markdown output isn't part of this component's template, hence :global. */
@@ -49,6 +82,11 @@ const { Content } = await render(note);
     font-weight: 300;
     line-height: 1.7;
     letter-spacing: 0.3px;
+    color: #d0d0d0;
+  }
+
+  .prose > :global(:last-child) {
+    margin-bottom: 0;
   }
 
   .prose :global(:is(h2, h3, h4)) {

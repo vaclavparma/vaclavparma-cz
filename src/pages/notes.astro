@@ -5,21 +5,24 @@ import { getNotes, formatDate } from '../notes';
 const notes = await getNotes();
 ---
 
-<NotesLayout description="Notes and stories by Václav Parma.">
-  <h1>Notes</h1>
+<NotesLayout description="Notes and stories by Václav Parma." index>
+  <header>
+    <h1>Notes</h1>
+    <p>Read me (occasionally) yap about everything and nothing</p>
+  </header>
   {notes.length === 0 ? (
     <p class="empty">Nothing here yet.</p>
   ) : (
     <ul>
       {notes.map((note) => (
         <li>
-          <a href={`/notes/${note.id}`}>
-            <time datetime={note.data.date.toISOString().slice(0, 10)}>{formatDate(note.data.date)}</time>
-            <span class="title">
-              {note.data.title}
-              {note.data.draft && <span class="draft">draft</span>}
-            </span>
-            {note.data.description && <span class="description">{note.data.description}</span>}
+          <a class="card note" href={`/notes/${note.id}`}>
+            <time datetime={note.data.date.toISOString().slice(0, 10)}>
+              {formatDate(note.data.date)}
+              {note.data.indev && ' · indev'}
+            </time>
+            <h2>{note.data.title}</h2>
+            {note.data.description && <p>{note.data.description}</p>}
           </a>
         </li>
       ))}
@@ -28,29 +31,52 @@ const notes = await getNotes();
 </NotesLayout>
 
 <style>
+  /* Like the landing page's hero, only smaller. */
+  header {
+    padding: 8vh 0 64px;
+    text-align: center;
+  }
+
   h1 {
-    margin: 0 0 48px;
-    font-size: 48px;
+    margin: 0;
+    font-size: 72px;
     font-weight: 100;
-    letter-spacing: 3px;
+    letter-spacing: 5px;
+  }
+
+  header p {
+    margin: 4px 0 0;
+    font-size: 22px;
+    font-weight: 100;
+    letter-spacing: 2px;
+    color: #aeaeae;
+    text-wrap: balance;
   }
 
   ul {
+    display: grid;
+    gap: 24px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  li + li {
-    margin-top: 36px;
-  }
-
-  a {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+  /* Each note is a card of its own. */
+  .note {
+    display: block;
+    padding: 36px 44px;
     color: inherit;
     text-decoration: none;
+    transition:
+      border-color 0.2s ease,
+      translate 0.2s ease;
+  }
+
+  .note:hover,
+  .note:focus-visible {
+    border-color: #7871aa;
+    outline: none;
+    translate: 0 -2px;
   }
 
   time {
@@ -59,38 +85,45 @@ const notes = await getNotes();
     color: #888;
   }
 
-  .title {
-    font-size: 24px;
+  h2 {
+    margin: 8px 0 0;
+    font-size: 26px;
+    font-weight: 200;
+    letter-spacing: 1px;
+    line-height: 1.3;
+  }
+
+  .note p {
+    margin: 12px 0 0;
+    font-size: 16px;
     font-weight: 300;
-    letter-spacing: 1px;
-    transition: color 0.2s ease;
-  }
-
-  a:hover .title {
-    color: #fff;
-    text-decoration: underline dotted;
-    text-underline-offset: 4px;
-  }
-
-  .description {
-    font-weight: 200;
-    color: #aeaeae;
-    line-height: 1.5;
-  }
-
-  .draft,
-  .empty {
-    color: #888;
-  }
-
-  .draft {
-    margin-left: 10px;
-    font-size: 13px;
-    letter-spacing: 1px;
-    vertical-align: middle;
+    line-height: 1.6;
+    color: #bbb;
   }
 
   .empty {
-    font-weight: 200;
+    margin: 0;
+    font-weight: 300;
+    text-align: center;
+    color: #999;
+  }
+
+  @media (max-width: 600px) {
+    h1 {
+      font-size: 52px;
+    }
+
+    header p {
+      font-size: 18px;
+      letter-spacing: 1px;
+    }
+
+    .note {
+      padding: 28px 24px;
+    }
+
+    h2 {
+      font-size: 22px;
+    }
   }
 </style>

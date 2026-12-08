@@ -160,14 +160,24 @@ const icons: Record<string, string> = {
     color: #d0d0d0;
   }
 
+  #about :global(a) {
+    color: #fff;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    transition: color 0.2s ease;
+  }
+
+  #about :global(a:hover) {
+    color: #959595;
+    text-decoration-style: dashed;
+  }
+
   #about :global(p:last-child) {
     margin-bottom: 0;
   }
 
   #about :global(#age) {
-    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-    font-size: 0.9em;
-    color: #fff;
+    font-variant-numeric: tabular-nums;
   }
 
   .tiles {
@@ -589,27 +599,4 @@ const icons: Record<string, string> = {
     new ResizeObserver(layout).observe(container, { box: 'border-box' });
     window.addEventListener('scroll', onScroll, { passive: true });
   }
-</script>
-
-<script lang="js">
-  document.addEventListener("DOMContentLoaded", function () {
-    setInterval(() => {
-      const date_fix = 0.002819741;
-      const startDate = new Date("2006/02/08");
-      const diffDate = new Date(new Date() - startDate);
-      my_age =
-        diffDate.toISOString().slice(0, 4) -
-        1970 +
-        diffDate.getMonth() / 12 +
-        (diffDate.getDate() - 1) / 365.25 +
-        diffDate.getHours() / 8760 +
-        diffDate.getMinutes() / 525600 +
-        diffDate.getSeconds() / 31536000 +
-        diffDate.getMilliseconds() / 31536000000;
-      my_age = Math.round((my_age - date_fix) * 10000000000) / 10000000000;
-      my_age = my_age.toFixed(10);
-      const element = document.getElementById("age");
-      element.textContent = my_age;
-    }, 100);
-  });
 </script>

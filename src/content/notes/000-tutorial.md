@@ -1,11 +1,11 @@
 ---
 title: How to write notes
-date: 3026-12-08
+date: 1026-12-08
 description: How notes work on this site.
 indev: true
 ---
 
-This is an example note. Notes are plain Markdown files in `src/content/notes/`; the file name becomes the URL, so this one lives at `/notes/aaa-tutorial`.
+This is an example note. Notes are plain Markdown files in `src/content/notes/`; the file name becomes the URL, so this one lives at `/notes/000-tutorial`.
 
 ## Frontmatter
 

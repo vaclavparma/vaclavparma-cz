@@ -20,8 +20,48 @@ import Landing from '../components/Landing.astro';
     rocketHint="Můžeme?"
     rocketLanded="Dosednuto!"
   >
-    <p>Jmenuji se Václav Parma, je mi <span id="age">-years-</span> let a jsem student, programátor a maker z České republiky. Studuji na Fakultě informačních technologií ČVUT v Praze.</p>
-    <p>Pracuji jako Founding Engineer ve společnosti Oscillator Labs s.r.o., kde mám možnost nejen využívat své dosavadní znalosti k řešení praktických problémů, ale také se neustále učit novým věcem.</p>
-    <p>Většinu svých znalostí jsem získal metodou pokus / omyl při práci na vlastních projektech. Jedním z nich je i tato webová stránka. Baví mě vytvářet menší programy, které mi pomáhají objevovat nové technologie a zároveň prohlubují mé stávající dovednosti. Občas se také věnuji hardwaru, například při experimentech s Arduinem nebo při stavbě 8-bitového počítače.</p>
+    <p>Ahoj, já jsem Václav 👋</p>
+    <p>Je mi <time id="age">20 let</time> a jsem student, programátor a maker z České republiky. Studuji na Fakultě informačních technologií ČVUT v Praze, pracuji jako Founding Engineer v Oscillator Labs s.r.o. a přitom dělám různé vlastní projekty.</p>
+    <p>Většinu svých znalostí jsem získal metodou pokus-omyl. Baví mě vytvářet menší programy, které mi pomáhají objevovat nové technologie a zároveň mě něco nového naučí. Občas se také věnuji hardwaru, například při experimentech s Arduinem nebo při stavbě vlastního 8-bitového počítače.</p>
+    <p>Více v <a href="/notes">poznámkách</a> (jen anglicky).</p>
   </Landing>
 </Layout>
+
+<script>
+  const BORN = new Date(2006, 1, 8);
+  const el = document.getElementById('age')!;
+
+  function age(now: Date) {
+    let months = (now.getFullYear() - BORN.getFullYear()) * 12 + now.getMonth() - BORN.getMonth();
+    let anchor = new Date(BORN.getFullYear(), BORN.getMonth() + months, BORN.getDate());
+    if (anchor > now) {
+      months--;
+      anchor = new Date(BORN.getFullYear(), BORN.getMonth() + months, BORN.getDate());
+    }
+    let rest = Math.floor((now.getTime() - anchor.getTime()) / 1000);
+    const seconds = rest % 60;
+    rest = (rest - seconds) / 60;
+    const minutes = rest % 60;
+    rest = (rest - minutes) / 60;
+    const hours = rest % 24;
+    const days = (rest - hours) / 24;
+    return { years: Math.floor(months / 12), months: months % 12, days, hours, minutes, seconds };
+  }
+
+  // Czech: 1 rok, 2–4 roky, 0 a 5+ let (stejně měsíc/měsíce/měsíců atd.).
+  const unit = (n: number, one: string, few: string, many: string) =>
+    `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
+
+  function format(a: ReturnType<typeof age>) {
+    return [
+      unit(a.years, 'rok', 'roky', 'let'),
+      unit(a.months, 'měsíc', 'měsíce', 'měsíců'),
+      unit(a.days, 'den', 'dny', 'dní'),
+      unit(a.hours, 'hodina', 'hodiny', 'hodin'),
+      unit(a.minutes, 'minuta', 'minuty', 'minut'),
+    ].join(', ') + ' a ' + unit(a.seconds, 'sekunda', 'sekundy', 'sekund');
+  }
+  const render = () => (el.textContent = format(age(new Date())));
+  render();
+  setInterval(render, 1000);
+</script>

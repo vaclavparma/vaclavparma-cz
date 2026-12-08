@@ -19,8 +19,47 @@ import Landing from '../components/Landing.astro';
     rocketHint="Are you ready?"
     rocketLanded="Touchdown!"
   >
-    <p>My name is Vaclav Parma, I am <span id="age">-years-</span> years old and I am a student, programmer and maker from Czech Republic. I study at the Faculty of Information Technology at the Czech Technical University in Prague.</p>
-    <p>I work as Founding Engineer at Oscillator Labs s.r.o., where I have the opportunity not only to use my existing knowledge to solve practical problems, but also to constantly learn new things.</p>
-    <p>Most of my knowledge has been gained through trial / error while working on my own projects. One of them is this website. I enjoy creating smaller programs that help me discover new technologies while deepening my existing skills. I also occasionally work on hardware, such as experimenting with Arduino or building an 8-bit computer.</p>
+    <p>Hi, I'm Václav 👋</p>
+    <p>I'm <time id="age">20 years</time> old and I'm a student, programmer and maker from the Czech Republic. I study at the Faculty of Information Technology at the Czech Technical University in Prague, work as a Founding Engineer at Oscillator Labs s.r.o. and run various projects of my own along the way.</p>
+    <p>Most of what I know I learned by trial and error. I enjoy writing small programs that help me discover new technologies and teach me something new along the way. Every now and then I also get into hardware, such as experimenting with Arduino or building my own 8-bit computer.</p>
+    <p>There's more in my <a href="/notes">notes</a>.</p>
   </Landing>
 </Layout>
+
+<script>
+  const BORN = new Date(2006, 1, 8);
+  const el = document.getElementById('age')!;
+
+  function age(now: Date) {
+    let months = (now.getFullYear() - BORN.getFullYear()) * 12 + now.getMonth() - BORN.getMonth();
+    let anchor = new Date(BORN.getFullYear(), BORN.getMonth() + months, BORN.getDate());
+    if (anchor > now) {
+      months--;
+      anchor = new Date(BORN.getFullYear(), BORN.getMonth() + months, BORN.getDate());
+    }
+    let rest = Math.floor((now.getTime() - anchor.getTime()) / 1000);
+    const seconds = rest % 60;
+    rest = (rest - seconds) / 60;
+    const minutes = rest % 60;
+    rest = (rest - minutes) / 60;
+    const hours = rest % 24;
+    const days = (rest - hours) / 24;
+    return { years: Math.floor(months / 12), months: months % 12, days, hours, minutes, seconds };
+  }
+
+  // English: 1 year, otherwise years.
+  const unit = (n: number, name: string) => `${n} ${name}${n === 1 ? '' : 's'}`;
+
+  function format(a: ReturnType<typeof age>) {
+    return [
+      unit(a.years, 'year'),
+      unit(a.months, 'month'),
+      unit(a.days, 'day'),
+      unit(a.hours, 'hour'),
+      unit(a.minutes, 'minute'),
+    ].join(', ') + ' and ' + unit(a.seconds, 'second');
+  }
+  const render = () => (el.textContent = format(age(new Date())));
+  render();
+  setInterval(render, 1000);
+</script>

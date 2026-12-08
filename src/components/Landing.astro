@@ -158,6 +158,9 @@ const icons: Record<string, string> = {
     line-height: 1.7;
     letter-spacing: 0.3px;
     color: #d0d0d0;
+    text-align: justify;
+    /* Hyphenation (by the page's language) keeps the gaps between words small, mainly on phones. */
+    hyphens: auto;
   }
 
   #about :global(a) {
@@ -331,13 +334,15 @@ const icons: Record<string, string> = {
   }
 
   @media (max-width: 600px) {
+    /* One line, as wide as the screen allows, like on a desktop. */
     #home h1 {
-      font-size: 38px;
-      letter-spacing: 2px;
+      font-size: 14vw;
+      letter-spacing: 0.05em;
     }
 
     #home p {
-      font-size: 14px;
+      margin-top: 4px;
+      font-size: clamp(16px, 4.8vw, 20px);
       letter-spacing: 1px;
     }
 

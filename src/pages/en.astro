@@ -10,7 +10,7 @@ import Landing from '../components/Landing.astro';
   keywords="Václav Parma, Student, Programmer, Maker"
 >
   <Landing
-    subtitle="student, programmer, maker"
+    subtitle="student | programmer | maker"
     aboutTitle="About me"
     contactTitle="Contact"
     email="contact@vaclavparma.cz"
@@ -27,39 +27,19 @@ import Landing from '../components/Landing.astro';
 </Layout>
 
 <script>
-  const BORN = new Date(2006, 1, 8);
-  const el = document.getElementById('age')!;
-
-  function age(now: Date) {
-    let months = (now.getFullYear() - BORN.getFullYear()) * 12 + now.getMonth() - BORN.getMonth();
-    let anchor = new Date(BORN.getFullYear(), BORN.getMonth() + months, BORN.getDate());
-    if (anchor > now) {
-      months--;
-      anchor = new Date(BORN.getFullYear(), BORN.getMonth() + months, BORN.getDate());
-    }
-    let rest = Math.floor((now.getTime() - anchor.getTime()) / 1000);
-    const seconds = rest % 60;
-    rest = (rest - seconds) / 60;
-    const minutes = rest % 60;
-    rest = (rest - minutes) / 60;
-    const hours = rest % 24;
-    const days = (rest - hours) / 24;
-    return { years: Math.floor(months / 12), months: months % 12, days, hours, minutes, seconds };
-  }
+  import { startAge } from '../age';
 
   // English: 1 year, otherwise years.
-  const unit = (n: number, name: string) => `${n} ${name}${n === 1 ? '' : 's'}`;
+  const pick = (n: number, [one, many]: string[]) => (n === 1 ? one : many);
 
-  function format(a: ReturnType<typeof age>) {
-    return [
-      unit(a.years, 'year'),
-      unit(a.months, 'month'),
-      unit(a.days, 'day'),
-      unit(a.hours, 'hour'),
-      unit(a.minutes, 'minute'),
-    ].join(', ') + ' and ' + unit(a.seconds, 'second');
-  }
-  const render = () => (el.textContent = format(age(new Date())));
-  render();
-  setInterval(render, 1000);
+  startAge(
+    document.getElementById('age')!,
+    [
+      ['year', 'years'],
+      ['month', 'months'],
+      ['day', 'days'],
+    ],
+    pick,
+    'and',
+  );
 </script>

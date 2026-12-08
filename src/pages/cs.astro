@@ -10,7 +10,7 @@ import Landing from '../components/Landing.astro';
   keywords="Václav Parma, Student, Programátor, Maker"
 >
   <Landing
-    subtitle="student, programátor, maker"
+    subtitle="student | programátor | maker"
     aboutTitle="O mně"
     contactTitle="Kontakt"
     email="kontakt@vaclavparma.cz"
@@ -28,40 +28,19 @@ import Landing from '../components/Landing.astro';
 </Layout>
 
 <script>
-  const BORN = new Date(2006, 1, 8);
-  const el = document.getElementById('age')!;
-
-  function age(now: Date) {
-    let months = (now.getFullYear() - BORN.getFullYear()) * 12 + now.getMonth() - BORN.getMonth();
-    let anchor = new Date(BORN.getFullYear(), BORN.getMonth() + months, BORN.getDate());
-    if (anchor > now) {
-      months--;
-      anchor = new Date(BORN.getFullYear(), BORN.getMonth() + months, BORN.getDate());
-    }
-    let rest = Math.floor((now.getTime() - anchor.getTime()) / 1000);
-    const seconds = rest % 60;
-    rest = (rest - seconds) / 60;
-    const minutes = rest % 60;
-    rest = (rest - minutes) / 60;
-    const hours = rest % 24;
-    const days = (rest - hours) / 24;
-    return { years: Math.floor(months / 12), months: months % 12, days, hours, minutes, seconds };
-  }
+  import { startAge } from '../age';
 
   // Czech: 1 rok, 2–4 roky, 0 a 5+ let (stejně měsíc/měsíce/měsíců atd.).
-  const unit = (n: number, one: string, few: string, many: string) =>
-    `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
+  const pick = (n: number, [one, few, many]: string[]) => (n === 1 ? one : n >= 2 && n <= 4 ? few : many);
 
-  function format(a: ReturnType<typeof age>) {
-    return [
-      unit(a.years, 'rok', 'roky', 'let'),
-      unit(a.months, 'měsíc', 'měsíce', 'měsíců'),
-      unit(a.days, 'den', 'dny', 'dní'),
-      unit(a.hours, 'hodina', 'hodiny', 'hodin'),
-      unit(a.minutes, 'minuta', 'minuty', 'minut'),
-    ].join(', ') + ' a ' + unit(a.seconds, 'sekunda', 'sekundy', 'sekund');
-  }
-  const render = () => (el.textContent = format(age(new Date())));
-  render();
-  setInterval(render, 1000);
+  startAge(
+    document.getElementById('age')!,
+    [
+      ['rok', 'roky', 'let'],
+      ['měsíc', 'měsíce', 'měsíců'],
+      ['den', 'dny', 'dní'],
+    ],
+    pick,
+    'a',
+  );
 </script>

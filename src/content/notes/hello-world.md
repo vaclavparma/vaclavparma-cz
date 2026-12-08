@@ -1,0 +1,22 @@
+---
+title: Hello, world
+date: 2026-12-08
+description: How notes work on this site.
+draft: true
+---
+
+This is an example note. Notes are plain Markdown files in `src/content/notes/`; the file name becomes the URL, so this one lives at `/notes/hello-world`.
+
+## Frontmatter
+
+- `title` and `date` are required.
+- `description` is optional; it's used in the list of notes and in link previews.
+- `draft: true` keeps a note visible in `npm run dev`, but out of the built site. Remove it to publish.
+
+Everything below the frontmatter is regular Markdown: **bold**, *italics*, [links](https://astro.build), lists, quotes and code.
+
+> A quote looks like this.
+
+```js
+console.log('and code is highlighted');
+```

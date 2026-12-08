@@ -33,7 +33,21 @@ public/          # Static assets
 src/
   components/    # Astro components
   layouts/       # Page layouts
-  pages/         # Routes: /cs, /en (landing pages), 404
+  content/notes/ # Notes (Markdown)
+  pages/         # Routes: /cs, /en (landing pages), /notes, 404
+```
+
+## Notes
+
+Add a Markdown file to `src/content/notes/`; its file name is the URL (`/notes/<file-name>`).
+
+```md
+---
+title: My note
+date: 2026-12-08
+description: Optional, shown in the list and in link previews.
+draft: true # optional: visible in dev only
+---
 ```
 
 ## Deployment

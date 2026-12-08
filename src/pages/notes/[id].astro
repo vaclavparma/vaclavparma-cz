@@ -1,0 +1,137 @@
+---
+import { render } from 'astro:content';
+import NotesLayout from '../../layouts/NotesLayout.astro';
+import { getNotes, formatDate } from '../../notes';
+
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  return notes.map((note) => ({ params: { id: note.id }, props: { note } }));
+}
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+---
+
+<NotesLayout title={note.data.title} description={note.data.description ?? note.data.title}>
+  <article>
+    <header>
+      <time datetime={note.data.date.toISOString().slice(0, 10)}>{formatDate(note.data.date)}</time>
+      <h1>{note.data.title}</h1>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</NotesLayout>
+
+<style>
+  header {
+    margin-bottom: 48px;
+  }
+
+  time {
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: #888;
+  }
+
+  h1 {
+    margin: 8px 0 0;
+    font-size: 44px;
+    font-weight: 100;
+    letter-spacing: 2px;
+    line-height: 1.15;
+  }
+
+  /* Markdown output isn't part of this component's template, hence :global. */
+  .prose {
+    font-size: 18px;
+    font-weight: 300;
+    line-height: 1.7;
+    letter-spacing: 0.3px;
+  }
+
+  .prose :global(:is(h2, h3, h4)) {
+    margin: 2em 0 0.6em;
+    font-weight: 300;
+    letter-spacing: 1px;
+    line-height: 1.3;
+  }
+
+  .prose :global(h2) {
+    font-size: 28px;
+  }
+
+  .prose :global(h3) {
+    font-size: 22px;
+  }
+
+  .prose :global(:is(p, ul, ol, blockquote, pre, figure)) {
+    margin: 0 0 1.25em;
+  }
+
+  .prose :global(a) {
+    color: #fff;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+
+  .prose :global(a:hover) {
+    color: #959595;
+    text-decoration-style: dashed;
+  }
+
+  .prose :global(strong) {
+    font-weight: 500;
+  }
+
+  .prose :global(li + li) {
+    margin-top: 0.3em;
+  }
+
+  .prose :global(blockquote) {
+    padding-left: 20px;
+    border-left: 3px solid #7871aa;
+    color: #aeaeae;
+  }
+
+  .prose :global(code) {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 0.875em;
+  }
+
+  .prose :global(:not(pre) > code) {
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background: #ffffff14;
+  }
+
+  .prose :global(pre) {
+    padding: 16px 20px;
+    border-radius: 8px;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+
+  .prose :global(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+
+  .prose :global(hr) {
+    margin: 3em 0;
+    border: none;
+    border-top: 1px solid #333;
+  }
+
+  @media (max-width: 600px) {
+    h1 {
+      font-size: 32px;
+    }
+
+    .prose {
+      font-size: 16px;
+    }
+  }
+</style>

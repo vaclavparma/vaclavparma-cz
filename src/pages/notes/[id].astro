@@ -27,7 +27,7 @@ const { Content } = await render(note);
       <Content />
     </div>
   </article>
-  <a class="back" href="/notes">← All notes</a>
+  <p class="back"><a href="/notes">← All notes</a></p>
 </NotesLayout>
 
 <style>
@@ -36,8 +36,11 @@ const { Content } = await render(note);
   }
 
   .back {
-    display: inline-block;
-    margin: 16px 0 0 8px;
+    margin: 16px 8px 0;
+    text-align: right;
+  }
+
+  .back a {
     font-size: 15px;
     font-weight: 300;
     letter-spacing: 0.5px;
@@ -46,7 +49,7 @@ const { Content } = await render(note);
     transition: color 0.2s ease;
   }
 
-  .back:hover {
+  .back a:hover {
     color: #fff;
     text-decoration: underline dotted;
     text-underline-offset: 4px;

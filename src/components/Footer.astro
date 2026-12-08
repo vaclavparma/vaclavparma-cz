@@ -3,14 +3,17 @@ const year = new Date().getFullYear();
 ---
 
 <footer>
-  <div>
-    <p>Copyright © {year} Václav Parma. All rights reserved.</p>
-    <p>Made with ♡ by <a href="/">Václav Parma</a></p>
-  </div>
+  <p>Made with ♡ by me</p>
+  <p>Copyright © {year} Václav Parma</p>
+  <p>All rights reserved.</p>
 </footer>
 
 <style>
   footer {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
     width: 100%;
     height: 140px;
     padding: 16px;
@@ -20,16 +23,7 @@ const year = new Date().getFullYear();
     font-size: 14px;
   }
 
-  footer a {
-    color: #999999;
-    text-decoration: none;
-  }
-
-  footer a:hover {
-    text-decoration: underline;
-  }
-
-  footer div {
-    margin-top: 32px;
+  p {
+    margin: 0;
   }
 </style>

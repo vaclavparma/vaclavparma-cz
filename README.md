@@ -32,7 +32,6 @@ The site runs at `http://localhost:4321`.
 public/          # Static assets
 src/
   components/    # Astro components
-  i18n/          # Translations and helpers
   layouts/       # Page layouts
   pages/         # Routes (cs default, en under /en)
 ```

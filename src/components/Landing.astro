@@ -1,37 +1,28 @@
 ---
-import { getLangFromUrl, useTranslations } from '../../i18n/utils';
-import { ui } from '../../i18n/ui';
-import Layout from '../../layouts/Layout.astro';
-
-export const getStaticPaths = async () => {
-  const langs = Object.keys(ui);
-
-  return langs.map((lang) => ({
-    params: { lang }
-  }));
-};
-
-const lang = getLangFromUrl(Astro.url);
-const t = useTranslations(lang);
+interface Props {
+  subtitle: string;
+  aboutTitle: string;
+  contactTitle: string;
+  emailLabel: string;
+  email: string;
+}
+const { subtitle, aboutTitle, contactTitle, emailLabel, email } = Astro.props;
 ---
 
-<Layout>
   <section id="home">
     <h1>Václav Parma</h1>
-    <p>{t("home_subtitle")}</p>
+    <p>{subtitle}</p>
   </section>
   <section id="about">
-    <div class="section-heading"><h2>{t("about_title")}</h2></div>
-    <p>{t('about_1a')}<span id="age">-years-</span>{t('about_1b')}</p>
-    <p>{t('about_2')}</p>
-    <p>{t('about_3')}</p>
+    <div class="section-heading"><h2>{aboutTitle}</h2></div>
+    <slot />
   </section>
   <section id="contact">
-    <div class="section-heading"><h2>{t("contact_title")}</h2></div>
+    <div class="section-heading"><h2>{contactTitle}</h2></div>
     <div class="contact-row">
       <svg class="contact-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M20 4H4c-1.103 0-2 .897-2 2v12c0 1.103.897 2 2 2h16c1.103 0 2-.897 2-2V6c0-1.103-.897-2-2-2zm0 2v.511l-8 6.223-8-6.222V6h16zM4 18V9.044l7.386 5.745a.994.994 0 0 0 1.228 0L20 9.044 20.002 18H4z"/></svg>
-      <span class="contact-label">{t("contact_email_label")}:</span>
-      <a class="contact-value" href={`mailto:${t("contact_email")}`}>{t("contact_email")}</a>
+      <span class="contact-label">{emailLabel}:</span>
+      <a class="contact-value" href={`mailto:${email}`}>{email}</a>
     </div>
     <div class="contact-row">
       <svg class="contact-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="4.983" cy="5.009" r="2.188"></circle><path d="M9.237 8.855v12.139h3.769v-6.003c0-1.584.298-3.118 2.262-3.118 1.937 0 1.961 1.811 1.961 3.218v5.904H21v-6.657c0-3.27-.704-5.783-4.526-5.783-1.835 0-3.065 1.007-3.568 1.96h-.051v-1.66H9.237zm-6.142 0H6.87v12.139H3.095z"></path></svg>
@@ -44,7 +35,6 @@ const t = useTranslations(lang);
       <a class="contact-value" href="https://github.com/vaclavparma" target="_blank">https://github.com/vaclavparma</a>
     </div>
   </section>
-</Layout>
 
 <style>
   section {
@@ -52,7 +42,7 @@ const t = useTranslations(lang);
     margin: auto;
   }
 
-  section p {
+  section :global(p) {
     font-weight: 200;
     letter-spacing: 1px;
     line-height: 1.25;
@@ -102,12 +92,12 @@ const t = useTranslations(lang);
     height: 125vh;
   }
 
-  #about p {
+  #about :global(p) {
     text-align: justify;
     font-size: 20px;
   }
 
-  #age {
+  #about :global(#age) {
     font-family: "Lucida Console", "Courier New", monospace;
     font-weight: 400;
     letter-spacing: -1px;
@@ -170,7 +160,7 @@ const t = useTranslations(lang);
     .section-heading h2 {
       font-size: 26px;
     }
-    #about p {
+    #about :global(p) {
       font-size: 17px;
     }
     .contact-row {
@@ -197,7 +187,7 @@ const t = useTranslations(lang);
     #about {
       margin-top: 25vh;
     }
-    #about p {
+    #about :global(p) {
       font-size: 14px;
     }
     .contact-row {

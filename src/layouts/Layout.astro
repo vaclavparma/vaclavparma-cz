@@ -1,12 +1,15 @@
 ---
-import { getLangFromUrl, useTranslations } from '../i18n/utils';
 import StarsBackground from '../components/StarsBackground.astro';
 import ScrollArrow from '../components/ScrollArrow.astro';
 import LanguagePicker from '../components/LanguagePicker.astro';
 import Footer from '../components/Footer.astro';
 
-const lang = getLangFromUrl(Astro.url);
-const t = useTranslations(lang);
+interface Props {
+	lang: 'cs' | 'en';
+	description: string;
+	keywords: string;
+}
+const { lang, description, keywords } = Astro.props;
 ---
 
 
@@ -16,9 +19,9 @@ const t = useTranslations(lang);
 		<meta name="viewport" content="height=device-height, width=device-width, initial-scale=1.0, target-densitydpi=device-dpi" />
 		<link rel="icon" href="/favicon.png" />
 		<title>Václav Parma</title>
-    <meta name="description" content={t('description')} />
+    <meta name="description" content={description} />
     <meta name="author" content="Václav Parma" />
-    <meta name="keywords" content={t('keywords')} />
+    <meta name="keywords" content={keywords} />
   </head>
   <body>
     <StarsBackground />

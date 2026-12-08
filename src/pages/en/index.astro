@@ -1,0 +1,22 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Landing from '../../components/Landing.astro';
+---
+
+<Layout
+  lang="en"
+  description="Hello, I am a student, programmer and maker from Czech Republic. I learned my knowledge of programming and electronics mostly by trial and error."
+  keywords="Václav Parma, Student, Programmer, Maker"
+>
+  <Landing
+    subtitle="student, programmer, maker"
+    aboutTitle="About me"
+    contactTitle="Contact"
+    emailLabel="E-mail"
+    email="contact@vaclavparma.cz"
+  >
+    <p>My name is Vaclav Parma, I am <span id="age">-years-</span> years old and I am a student, programmer and maker from Czech Republic. I study at the Faculty of Information Technology at the Czech Technical University in Prague.</p>
+    <p>I work as Founding Engineer at Oscillator Labs s.r.o., where I have the opportunity not only to use my existing knowledge to solve practical problems, but also to constantly learn new things.</p>
+    <p>Most of my knowledge has been gained through trial / error while working on my own projects. One of them is this website. I enjoy creating smaller programs that help me discover new technologies while deepening my existing skills. I also occasionally work on hardware, such as experimenting with Arduino or building an 8-bit computer.</p>
+  </Landing>
+</Layout>

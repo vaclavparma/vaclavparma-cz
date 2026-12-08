@@ -24,7 +24,7 @@ const { lang, description, keywords } = Astro.props;
   </head>
   <body>
     <StarsBackground />
-		<LanguagePicker />
+		<LanguagePicker lang={lang} />
     <main>
       <slot />
     </main>

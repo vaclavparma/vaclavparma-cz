@@ -1,11 +1,19 @@
 ---
 import NotesLayout from '../layouts/NotesLayout.astro';
 import { getNotes, formatDate } from '../notes';
+import { blog } from '../structured-data';
 
 const notes = await getNotes();
+const description = 'Notes and stories by Václav Parma.';
+const absolute = (p: string) => new URL(p, Astro.site).href;
+const jsonLd = blog(
+  absolute('/notes'),
+  description,
+  notes.map((note) => ({ url: absolute(`/notes/${note.id}`), title: note.data.title, date: note.data.date })),
+);
 ---
 
-<NotesLayout description="Notes and stories by Václav Parma." index>
+<NotesLayout description={description} index jsonLd={jsonLd}>
   <header>
     <h1>Notes</h1>
     <p>Read me (occasionally) yap about everything and nothing</p>

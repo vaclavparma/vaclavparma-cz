@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import NotesLayout from '../../layouts/NotesLayout.astro';
 import { getNotes, formatDate } from '../../notes';
+import { blogPosting } from '../../structured-data';
 
 export async function getStaticPaths() {
   const notes = await getNotes();
@@ -10,13 +11,17 @@ export async function getStaticPaths() {
 
 const { note } = Astro.props;
 const { Content } = await render(note);
+const description = note.data.description ?? note.data.title;
+const image = `/notes/${note.id}.png`;
+const absolute = (p: string) => new URL(p, Astro.site).href;
 ---
 
 <NotesLayout
   title={note.data.title}
-  description={note.data.description ?? note.data.title}
-  image={`/notes/${note.id}.png`}
+  description={description}
+  image={image}
   published={note.data.date}
+  jsonLd={blogPosting(absolute(`/notes/${note.id}`), note.data.title, description, note.data.date, absolute(image))}
 >
   <article class="card">
     <header>

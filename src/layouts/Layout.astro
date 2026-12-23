@@ -19,6 +19,8 @@ interface Props {
 	noindex?: boolean;
 	/** Makes the page an article (for social previews), published on this date. */
 	published?: Date;
+	/** Structured data (schema.org JSON-LD) about the page, see ../structured-data.ts. */
+	jsonLd?: object;
 }
 const {
 	lang,
@@ -30,6 +32,7 @@ const {
 	alternates,
 	noindex = false,
 	published,
+	jsonLd,
 } = Astro.props;
 
 // Served without the .html extension and without a trailing slash (trailingSlash: 'never').
@@ -85,6 +88,8 @@ const ogLocales: Record<Lang, string> = { cs: 'cs_CZ', en: 'en_US' };
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    {/* "<" escaped, so a value can't close the script element. */}
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
   </head>
   <body>
     <StarsBackground />

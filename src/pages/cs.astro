@@ -1,12 +1,17 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Landing from '../components/Landing.astro';
+import { profilePage } from '../structured-data';
+
+const description =
+  'Ahoj, jsem student, programátor a maker z České republiky. Své znalosti programování a elektroniky jsem se naučil převážně metodou pokus-omyl.';
 ---
 
 <Layout
   lang="cs"
   alternates={{ cs: '/cs', en: '/en' }}
-  description="Ahoj, jsem student, programátor a maker z České republiky. Své znalosti programování a elektroniky jsem se naučil převážně metodou pokus-omyl."
+  description={description}
+  jsonLd={profilePage('cs', new URL('/cs', Astro.site).href, description)}
   keywords="Václav Parma, Student, Programátor, Maker"
 >
   <Landing

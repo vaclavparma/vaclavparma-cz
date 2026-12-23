@@ -9,8 +9,9 @@ interface Props {
   /** For a single note: its social preview image and publishing date. */
   image?: string;
   published?: Date;
+  jsonLd?: object;
 }
-const { title, description, index = false, image, published } = Astro.props;
+const { title, description, index = false, image, published, jsonLd } = Astro.props;
 ---
 
 <Layout
@@ -20,6 +21,7 @@ const { title, description, index = false, image, published } = Astro.props;
   image={image}
   imageAlt={title}
   published={published}
+  jsonLd={jsonLd}
 >
   <nav class="site-nav" aria-label="Site">
     <a class="home" href="/en">
